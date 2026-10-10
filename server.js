@@ -1,10 +1,9 @@
 import { app } from "./src/app.js";
-
-const PORT = Number(process.env.PORT) || 3000;
+import { env } from "./src/config/env.js";
 
 try {
-  app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
+  app.listen(env.port, () => {
+    console.log(`Servidor rodando na porta ${env.port}`);
   });
 } catch (error) {
   console.error("Erro ao iniciar o servidor:", error);

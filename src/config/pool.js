@@ -1,12 +1,12 @@
 import mysql from "mysql2/promise";
-import "dotenv/config";
+import { env } from "./env.js";
 
 export const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "password",
-  database: process.env.DB_NAME || "helpdesk_db",
+  host: env.db.host,
+  port: env.db.port,
+  user: env.db.user,
+  password: env.db.password,
+  database: env.db.database,
   charset: "utf8mb4",
   waitForConnections: true,
   connectionLimit: 10,
