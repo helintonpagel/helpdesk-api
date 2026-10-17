@@ -16,8 +16,7 @@ export class RequesterController {
 
   getById = async (req, res, next) => {
     try {
-      const { id } = req.params;
-      const requester = await this.service.getById(id);
+      const requester = await this.service.getById(req.validId);
       return res.status(200).json(requester);
     } catch (error) {
       next(error);
@@ -26,7 +25,7 @@ export class RequesterController {
 
   create = async (req, res, next) => {
     try {
-      const requester = await this.service.create(req.body);
+      const requester = await this.service.create(req.validBody);
       return res.status(201).json(requester);
     } catch (error) {
       next(error);
@@ -35,8 +34,7 @@ export class RequesterController {
 
   update = async (req, res, next) => {
     try {
-      const { id } = req.params;
-      const requester = await this.service.update(id, req.body);
+      const requester = await this.service.update(req.validId, req.validBody);
       return res.status(200).json(requester);
     } catch (error) {
       next(error);
@@ -45,8 +43,7 @@ export class RequesterController {
 
   delete = async (req, res, next) => {
     try {
-      const { id } = req.params;
-      await this.service.delete(id);
+      await this.service.delete(req.validId);
       return res.status(204).send();
     } catch (error) {
       next(error);

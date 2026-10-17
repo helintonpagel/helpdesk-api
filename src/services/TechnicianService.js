@@ -12,9 +12,11 @@ export class TechnicianService {
 
   async getById(id) {
     const technician = await this.repository.findById(id);
+
     if (!technician) {
       throw new AppError("Técnico não encontrado.", 404);
     }
+
     return technician;
   }
 }

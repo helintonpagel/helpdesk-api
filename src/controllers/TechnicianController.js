@@ -1,4 +1,4 @@
-import { TechnicianService } from "../services/TechnicianService.js"; 
+import { TechnicianService } from "../services/TechnicianService.js";
 
 export class TechnicianController {
   constructor(service = new TechnicianService()) {
@@ -16,8 +16,7 @@ export class TechnicianController {
 
   getById = async (req, res, next) => {
     try {
-      const { id } = req.params;
-      const technician = await this.service.getById(id);
+      const technician = await this.service.getById(req.validId);
       return res.status(200).json(technician);
     } catch (error) {
       next(error);

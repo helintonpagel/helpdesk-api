@@ -12,9 +12,11 @@ export class CategoryService {
 
   async getById(id) {
     const category = await this.repository.findById(id);
+
     if (!category) {
       throw new AppError("Categoria não encontrada.", 404);
     }
+
     return category;
   }
 }

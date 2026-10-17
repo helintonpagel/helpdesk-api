@@ -1,4 +1,4 @@
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   if (err.isOperational) {
     return res.status(err.statusCode).json({ error: err.message });
   }

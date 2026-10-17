@@ -57,11 +57,10 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
    ```
 
 4. **Crie o banco de dados e popule os dados iniciais (Seeds):**
-   Execute os scripts SQL localizados na pasta `database/`:
+   Execute o script de inicialização do banco de dados (que executará todos os arquivos `.sql` da pasta `database/` em ordem):
 
    ```bash
-   mysql -u root -p < database/helpdesk.sql
-   mysql -u root -p helpdesk_db < database/helpdesk-seed.sql
+   npm run db:init
    ```
 
 5. **Inicie o servidor:**
@@ -93,7 +92,7 @@ Antes de iniciar, certifique-se de ter instalado em sua máquina:
 ## Cronograma de Sprints
 
 - [x] **Sprint 1:** Preparação do projeto, conexão com o banco de dados e consultas iniciais (`/categorias` e `/tecnicos`).
-- [X] **Sprint 2:** Gerenciamento completo (CRUD) de solicitantes (`/solicitantes`).
+- [x] **Sprint 2:** Gerenciamento completo (CRUD) de solicitantes (`/solicitantes`).
 - [ ] **Sprint 3:** Criação e consulta de chamados (`/chamados`).
 - [ ] **Sprint 4:** Atribuição de técnico, atualização de chamados e regras de negócio.
 - [ ] **Sprint 5:** Exclusão e filtros de consulta de chamados.

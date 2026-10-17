@@ -35,5 +35,5 @@ Content-Type: application/json
   "department": "Infraestrutura"
 }
 
-### Excluir solicitante (200 OK - Soft Delete)
+### Excluir solicitante (204 No Content - Soft Delete)
 DELETE http://localhost:3000/solicitantes/5

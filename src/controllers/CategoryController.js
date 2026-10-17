@@ -16,8 +16,7 @@ export class CategoryController {
 
   getById = async (req, res, next) => {
     try {
-      const { id } = req.params;
-      const category = await this.service.getById(id);
+      const category = await this.service.getById(req.validId);
       return res.status(200).json(category);
     } catch (error) {
       next(error);
