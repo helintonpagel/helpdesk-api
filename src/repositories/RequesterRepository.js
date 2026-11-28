@@ -1,68 +1,76 @@
-import { pool } from "../config/pool.js";
-import { Requester } from "../models/Requester.js";
+import { myPool } from "../config/myPool.js";
+import { RequesterMapper } from "../mappers/RequesterMapper.js";
 
 export class RequesterRepository {
-  constructor(connectionPool = pool) {
-    this.pool = connectionPool;
+  constructor(pool = myPool) {
+    this.pool = pool;
   }
 
   async findAll() {
     const query = `
-      SELECT id, name, email, department, created_at as createdAt, updated_at as updatedAt
+      SELECT id, name, email, department, created_at, updated_at
       FROM requesters
       WHERE deleted_at IS NULL
-      ORDER BY id ASC      
+      ORDER BY id ASC
     `;
-    const [rows] = await this.pool.query(query);
-    return rows.map((row) => new Requester(row));
+
+    const [rows] = await this.pool.execute(query);
+    return rows.map((row) => RequesterMapper.toDomain(row));
   }
 
   async findById(id) {
     const query = `
-      SELECT id, name, email, department, created_at as createdAt, updated_at as updatedAt
+      SELECT id, name, email, department, created_at, updated_at
       FROM requesters
       WHERE id = ? AND deleted_at IS NULL
     `;
+
     const [rows] = await this.pool.execute(query, [id]);
-    return rows.length > 0 ? new Requester(rows[0]) : null;
+    return rows.length > 0 ? RequesterMapper.toDomain(rows[0]) : null;
   }
 
   async findByEmail(email) {
     const query = `
-      SELECT id, name, email, department, created_at as createdAt, updated_at as updatedAt
+      SELECT id, name, email, department, created_at, updated_at
       FROM requesters
-      WHERE email = ?
+      WHERE email = ? AND deleted_at IS NULL
     `;
+
     const [rows] = await this.pool.execute(query, [email]);
-    return rows.length > 0 ? new Requester(rows[0]) : null;
+    return rows.length > 0 ? RequesterMapper.toDomain(rows[0]) : null;
   }
 
-  async create({ name, email, department }) {
+  async create(requester) {
     const query = `
       INSERT INTO requesters (name, email, department)
       VALUES (?, ?, ?)
     `;
-    const [result] = await this.pool.execute(query, [name, email, department]);
+
+    const data = RequesterMapper.toPersistence(requester);
+    const [result] = await this.pool.execute(query, [data.name, data.email, data.department]);
     return result.insertId;
   }
 
-  async update(id, { name, email, department }) {
+  async update(requester) {
     const query = `
       UPDATE requesters
       SET name = ?, email = ?, department = ?
       WHERE id = ? AND deleted_at IS NULL
     `;
-    const [result] = await this.pool.execute(query, [name, email, department, id]);
+
+    const data = RequesterMapper.toPersistence(requester);
+    const [result] = await this.pool.execute(query, [data.name, data.email, data.department, requester.id]);
     return result.affectedRows > 0;
   }
 
-  async delete(id) {
+  async delete(requester) {
     const query = `
       UPDATE requesters
       SET deleted_at = NOW()
       WHERE id = ? AND deleted_at IS NULL
     `;
-    const [result] = await this.pool.execute(query, [id]);
+
+    const [result] = await this.pool.execute(query, [requester.id]);
     return result.affectedRows > 0;
   }
 }

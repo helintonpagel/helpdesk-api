@@ -10,10 +10,10 @@
       "server": "localhost",
       "port": 3306,
       "driver": "MariaDB",
-      "name": "sys",
-      "database": "sys",
+      "database": "helpdesk_db",
       "username": "root",
-      "password": "password"
+      "password": "password",
+      "name": "Helpdesk"
     }
   ]
 }

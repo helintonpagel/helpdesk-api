@@ -1,0 +1,162 @@
+@baseUrl = http://localhost:3000/technicians
+
+### ==========================================
+### 1. CONSULTAS (GET)
+### ==========================================
+
+### Listar todos os técnicos ativos (200 OK)
+GET {{baseUrl}}
+
+### Buscar técnico por ID existente (200 OK)
+GET {{baseUrl}}/1
+
+### Erro: Buscar técnico com ID inválido - texto (400 Bad Request)
+GET {{baseUrl}}/abc
+
+### Erro: Buscar técnico com ID inválido - zero (400 Bad Request)
+GET {{baseUrl}}/0
+
+### Erro: Buscar técnico inexistente (404 Not Found)
+GET {{baseUrl}}/999
+
+
+### ==========================================
+### 2. CRIAÇÃO (POST)
+### ==========================================
+
+### Cadastrar novo técnico (201 Created)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida",
+  "email": "diego.almeida@helpdesk.com.br"
+}
+
+### Erro: Cadastrar técnico sem corpo na requisição (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+### Erro: Cadastrar técnico com campo obrigatório ausente (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Técnico Sem Email"
+}
+
+### Erro: Cadastrar técnico com campo em branco (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "email": "vazio@helpdesk.com.br"
+}
+
+### Erro: Cadastrar técnico com formato de e-mail inválido (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida",
+  "email": "://almeida-invalido.com"
+}
+
+### Erro: Cadastrar técnico com e-mail já existente (409 Conflict)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Outro Técnico",
+  "email": "diego.almeida@helpdesk.com.br"
+}
+
+
+### ==========================================
+### 3. ATUALIZAÇÃO COMPLETA (PUT)
+### ==========================================
+
+### Atualizar técnico existente mantendo o mesmo e-mail (200 OK)
+PUT {{baseUrl}}/4
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior",
+  "email": "diego.almeida@helpdesk.com.br"
+}
+
+### Erro: Atualizar técnico com ID inválido na URL (400 Bad Request)
+PUT {{baseUrl}}/invalid-id
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior",
+  "email": "diego.almeida@helpdesk.com.br"
+}
+
+### Erro: Atualizar técnico faltando campo obrigatório no PUT (400 Bad Request)
+PUT {{baseUrl}}/4
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior"
+}
+
+### Erro: Atualizar técnico com e-mail inválido (400 Bad Request)
+PUT {{baseUrl}}/4
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior",
+  "email": "email-invalido"
+}
+
+### Erro: Atualizar técnico usando e-mail de outro técnico ativo (409 Conflict)
+PUT {{baseUrl}}/4
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior",
+  "email": "carlos.silva@helpdesk.com.br"
+}
+
+### Erro: Atualizar técnico inexistente (404 Not Found)
+PUT {{baseUrl}}/999
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Junior",
+  "email": "diego.novo@helpdesk.com.br"
+}
+
+
+### ==========================================
+### 4. EXCLUSÃO - SOFT DELETE (DELETE)
+### ==========================================
+
+### Excluir técnico existente (204 No Content)
+DELETE {{baseUrl}}/4
+
+### Erro: Excluir técnico novamente após soft delete (404 Not Found)
+DELETE {{baseUrl}}/4
+
+### Erro: Excluir técnico com ID inválido (400 Bad Request)
+DELETE {{baseUrl}}/abc
+
+### Erro: Excluir técnico inexistente (404 Not Found)
+DELETE {{baseUrl}}/999
+
+
+### ==========================================
+### 5. TESTE DE RE-CADASTRO APÓS SOFT DELETE
+### ==========================================
+
+### Cadastrar novamente com o mesmo e-mail do técnico excluído (201 Created)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Diego Almeida Retorno",
+  "email": "diego.almeida@helpdesk.com.br"
+}

@@ -1,0 +1,112 @@
+@baseUrl = http://localhost:3000/categories
+
+### ==========================================
+### 1. CONSULTAS (GET)
+### ==========================================
+
+### Listar todas as categorias ativas (200 OK)
+GET {{baseUrl}}
+
+### Buscar categoria por ID existente (200 OK)
+GET {{baseUrl}}/1
+
+### Erro: Buscar categoria com ID inválido - texto (400 Bad Request)
+GET {{baseUrl}}/abc
+
+### Erro: Buscar categoria com ID inválido - negativo (400 Bad Request)
+GET {{baseUrl}}/-1
+
+### Erro: Buscar categoria inexistente (404 Not Found)
+GET {{baseUrl}}/999
+
+
+### ==========================================
+### 2. CRIAÇÃO (POST)
+### ==========================================
+
+### Cadastrar nova categoria (201 Created)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Infraestrutura e Servidores",
+  "description": "Manutenção de servidores físicos, virtuais, backups e storage"
+}
+
+### Erro: Cadastrar categoria sem corpo na requisição (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+### Erro: Cadastrar categoria sem descrição (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Categoria Incompleta"
+}
+
+### Erro: Cadastrar categoria com descrição em branco (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Segurança da Informação",
+  "description": "    "
+}
+
+
+### ==========================================
+### 3. ATUALIZAÇÃO COMPLETA (PUT)
+### ==========================================
+
+### Atualizar categoria existente (200 OK)
+PUT {{baseUrl}}/5
+Content-Type: application/json
+
+{
+  "name": "Infraestrutura e Cloud",
+  "description": "Gerenciamento de servidores locais, nuvem e rotinas de backup"
+}
+
+### Erro: Atualizar categoria com ID inválido na URL (400 Bad Request)
+PUT {{baseUrl}}/abc
+Content-Type: application/json
+
+{
+  "name": "Infraestrutura e Cloud",
+  "description": "Gerenciamento de servidores locais, nuvem e rotinas de backup"
+}
+
+### Erro: Atualizar categoria faltando campo obrigatório no PUT (400 Bad Request)
+PUT {{baseUrl}}/5
+Content-Type: application/json
+
+{
+  "name": "Infraestrutura e Cloud"
+}
+
+### Erro: Atualizar categoria inexistente (404 Not Found)
+PUT {{baseUrl}}/999
+Content-Type: application/json
+
+{
+  "name": "Categoria Fantasma",
+  "description": "Descrição de teste"
+}
+
+
+### ==========================================
+### 4. EXCLUSÃO - SOFT DELETE (DELETE)
+### ==========================================
+
+### Excluir categoria existente (204 No Content)
+DELETE {{baseUrl}}/5
+
+### Erro: Excluir categoria novamente após soft delete (404 Not Found)
+DELETE {{baseUrl}}/5
+
+### Erro: Excluir categoria com ID inválido (400 Bad Request)
+DELETE {{baseUrl}}/0
+
+### Erro: Excluir categoria inexistente (404 Not Found)
+DELETE {{baseUrl}}/999

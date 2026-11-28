@@ -1,12 +1,12 @@
-import { AppError } from "../utils/AppError.js";
+import { BadRequestError } from "../errors/BadRequestError.js";
 
-export const validateId = (req, res, next) => {
+export function validateId(req, res, next) {
   const id = Number(req.params.id);
 
-  if (isNaN(id) || id <= 0) {
-    return next(new AppError("ID inválido. O ID deve ser um número positivo.", 400));
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new BadRequestError("Field 'id' must be a positive integer.");
   }
 
-  req.validId = id;
+  req.validatedId = id;
   next();
-};
+}

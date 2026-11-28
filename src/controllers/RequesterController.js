@@ -5,48 +5,28 @@ export class RequesterController {
     this.service = service;
   }
 
-  getAll = async (req, res, next) => {
-    try {
-      const requesters = await this.service.getAll();
-      return res.status(200).json(requesters);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async getAll(req, res) {
+    const requesters = await this.service.getAll();
+    return res.status(200).json(requesters);
+  }
 
-  getById = async (req, res, next) => {
-    try {
-      const requester = await this.service.getById(req.validId);
-      return res.status(200).json(requester);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async getById(req, res) {
+    const requester = await this.service.getById(req.validatedId);
+    return res.status(200).json(requester);
+  }
 
-  create = async (req, res, next) => {
-    try {
-      const requester = await this.service.create(req.validBody);
-      return res.status(201).json(requester);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async create(req, res) {
+    const requester = await this.service.create(req.validatedBody);
+    return res.status(201).json(requester);
+  }
 
-  update = async (req, res, next) => {
-    try {
-      const requester = await this.service.update(req.validId, req.validBody);
-      return res.status(200).json(requester);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async update(req, res) {
+    const requester = await this.service.update(req.validatedId, req.validatedBody);
+    return res.status(200).json(requester);
+  }
 
-  delete = async (req, res, next) => {
-    try {
-      await this.service.delete(req.validId);
-      return res.status(204).send();
-    } catch (error) {
-      next(error);
-    }
-  };
+  async delete(req, res) {
+    await this.service.delete(req.validatedId);
+    return res.status(204).send();
+  }
 }

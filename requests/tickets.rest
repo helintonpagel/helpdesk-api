@@ -1,0 +1,309 @@
+@baseUrl = http://localhost:3000/tickets
+
+### ==========================================
+### 1. CONSULTAS, FILTROS E RELATÓRIOS (GET)
+### ==========================================
+
+### Listar todos os chamados ativos (200 OK)
+GET {{baseUrl}}
+
+### Filtrar chamados por status (200 OK)
+GET {{baseUrl}}?status=OPEN
+
+### Filtrar chamados por status em minúsculas - case-insensitive (200 OK)
+GET {{baseUrl}}?status=in_progress
+
+### Filtrar chamados por prioridade (200 OK)
+GET {{baseUrl}}?priority=HIGH
+
+### Filtrar chamados por categoria (200 OK)
+GET {{baseUrl}}?category_id=1
+
+### Filtrar chamados combinando status, prioridade e categoria (200 OK)
+GET {{baseUrl}}?status=IN_PROGRESS&priority=HIGH&category_id=1
+
+### Erro: Filtrar com status inválido (400 Bad Request)
+GET {{baseUrl}}?status=CANCELLED
+
+### Erro: Filtrar com prioridade inválida (400 Bad Request)
+GET {{baseUrl}}?priority=URGENT
+
+### Erro: Filtrar com category_id inválido - texto (400 Bad Request)
+GET {{baseUrl}}?category_id=abc
+
+### Erro: Filtrar com category_id inválido - zero ou negativo (400 Bad Request)
+GET {{baseUrl}}?category_id=0
+
+### Relatório: Contagem de chamados ativos por status (200 OK)
+GET {{baseUrl}}/count-by-status
+
+### Buscar chamado por ID existente com técnico atribuído (200 OK)
+GET {{baseUrl}}/1
+
+### Buscar chamado por ID existente sem técnico atribuído (200 OK)
+GET {{baseUrl}}/2
+
+### Erro: Buscar chamado com ID inválido - texto (400 Bad Request)
+GET {{baseUrl}}/abc
+
+### Erro: Buscar chamado com ID inválido - zero (400 Bad Request)
+GET {{baseUrl}}/0
+
+### Erro: Buscar chamado inexistente (404 Not Found)
+GET {{baseUrl}}/999
+
+
+### ==========================================
+### 2. CRIAÇÃO (POST)
+### ==========================================
+
+### Cadastrar novo chamado - nasce com status OPEN e technician null (201 Created)
+# @name createTicket
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "priority": "MEDIUM",
+  "requesterId": 1,
+  "categoryId": 1
+}
+
+### Erro: Cadastrar chamado com JSON malformado (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando",
+  "priority": "MEDIUM",
+}
+
+### Erro: Cadastrar chamado sem corpo na requisição (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+### Erro: Cadastrar chamado com campos obrigatórios ausentes (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Chamado incompleto"
+}
+
+### Erro: Cadastrar chamado com campos em branco / só espaços (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "description": "   ",
+  "priority": "LOW",
+  "requesterId": 1,
+  "categoryId": 1
+}
+
+### Erro: Cadastrar chamado com prioridade inválida (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Teclado com tecla quebrada",
+  "description": "A tecla Enter não responde ao pressionar.",
+  "priority": "CRITICAL",
+  "requesterId": 1,
+  "categoryId": 1
+}
+
+### Erro: Cadastrar chamado com requesterId/categoryId inválidos (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Teclado com tecla quebrada",
+  "description": "A tecla Enter não responde ao pressionar.",
+  "priority": "LOW",
+  "requesterId": "abc",
+  "categoryId": -2
+}
+
+### Erro: Cadastrar chamado com solicitante inexistente (404 Not Found)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Sem acesso ao Wi-Fi",
+  "description": "Notebook não encontra a rede corporativa.",
+  "priority": "HIGH",
+  "requesterId": 999,
+  "categoryId": 3
+}
+
+### Erro: Cadastrar chamado com categoria inexistente (404 Not Found)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Sem acesso ao Wi-Fi",
+  "description": "Notebook não encontra a rede corporativa.",
+  "priority": "HIGH",
+  "requesterId": 1,
+  "categoryId": 999
+}
+
+
+### ==========================================
+### 3. ATUALIZAÇÃO COMPLETA E REGRAS DE NEGÓCIO (PUT)
+### ==========================================
+
+### Atualizar chamado: atribuir técnico e alterar status para IN_PROGRESS (200 OK)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "IN_PROGRESS",
+  "priority": "HIGH",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 1
+}
+
+### Atualizar chamado: registrar solução e alterar status para CLOSED (200 OK)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "CLOSED",
+  "priority": "HIGH",
+  "solution": "Substituído o cabo HDMI com mau contato e testada a estabilidade de vídeo.",
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 1
+}
+
+### Erro: Atualizar chamado com ID inválido na URL (400 Bad Request)
+PUT {{baseUrl}}/invalid-id
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "Descrição atualizada.",
+  "status": "OPEN",
+  "priority": "LOW",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": null
+}
+
+### Erro: RN-17 - Alterar status para IN_PROGRESS sem técnico atribuído (400 Bad Request)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "IN_PROGRESS",
+  "priority": "HIGH",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": null
+}
+
+### Erro: RN-18 - Alterar status para CLOSED sem solução informada (400 Bad Request)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "CLOSED",
+  "priority": "HIGH",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 1
+}
+
+### Erro: RN-18 - Alterar status para CLOSED com solução em branco (400 Bad Request)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "CLOSED",
+  "priority": "HIGH",
+  "solution": "    ",
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 1
+}
+
+### Erro: RN-15 / RN-19 - Status e prioridade inválidos (400 Bad Request)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "PENDING",
+  "priority": "URGENT",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 1
+}
+
+### Erro: RN-23 - Atribuir técnico inexistente ao chamado (404 Not Found)
+PUT {{baseUrl}}/6
+Content-Type: application/json
+
+{
+  "title": "Monitor piscando intermitentemente",
+  "description": "O segundo monitor da bancada apaga a cada 5 minutos quando conectado via HDMI.",
+  "status": "IN_PROGRESS",
+  "priority": "HIGH",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": 999
+}
+
+### Erro: Atualizar chamado inexistente (404 Not Found)
+PUT {{baseUrl}}/999
+Content-Type: application/json
+
+{
+  "title": "Chamado fantasma",
+  "description": "Descrição de teste.",
+  "status": "OPEN",
+  "priority": "LOW",
+  "solution": null,
+  "requesterId": 1,
+  "categoryId": 1,
+  "technicianId": null
+}
+
+
+### ==========================================
+### 4. EXCLUSÃO - SOFT DELETE (DELETE)
+### ==========================================
+
+### Excluir chamado existente (204 No Content)
+DELETE {{baseUrl}}/6
+
+### Erro: Excluir chamado novamente após soft delete (404 Not Found)
+DELETE {{baseUrl}}/6
+
+### Erro: Excluir chamado com ID inválido (400 Bad Request)
+DELETE {{baseUrl}}/abc
+
+### Erro: Excluir chamado inexistente (404 Not Found)
+DELETE {{baseUrl}}/999

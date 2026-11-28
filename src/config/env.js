@@ -1,20 +1,19 @@
 import "dotenv/config";
 
-const requiredEnvs = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"];
+const requiredKeys = ["PORT", "DB_HOST", "DB_PORT", "DB_USER", "DB_PASS", "DB_NAME"];
+const missingKeys = requiredKeys.filter((key) => process.env[key] === undefined);
 
-for (const env of requiredEnvs) {
-  if (process.env[env] === undefined) {
-    throw new Error(`Variável de ambiente ${env} não definida.`);
-  }
+if (missingKeys.length > 0) {
+  throw new Error(`Missing required environment variables: ${missingKeys.join(", ")}`);
 }
 
-export const env = {
-  port: Number(process.env.PORT ?? 3000),
-  db: {
+export const env = Object.freeze({
+  port: Number(process.env.PORT),
+  db: Object.freeze({
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
     user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-  },
-};
+    pass: process.env.DB_PASS,
+    name: process.env.DB_NAME,
+  }),
+});

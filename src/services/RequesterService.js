@@ -1,5 +1,6 @@
+import { ConflictError, NotFoundError } from "../errors/index.js";
+import { Requester } from "../models/Requester.js";
 import { RequesterRepository } from "../repositories/RequesterRepository.js";
-import { AppError } from "../utils/AppError.js";
 
 export class RequesterService {
   constructor(repository = new RequesterRepository()) {
@@ -12,50 +13,40 @@ export class RequesterService {
 
   async getById(id) {
     const requester = await this.repository.findById(id);
-
     if (!requester) {
-      throw new AppError("Solicitante não encontrado.", 404);
+      throw new NotFoundError(`Requester with id ${id} not found.`);
     }
 
     return requester;
   }
 
   async create(data) {
-    const { name, email, department } = data;
-    const existingRequester = await this.repository.findByEmail(email);
+    const requester = Requester.create(data);
 
+    const existingRequester = await this.repository.findByEmail(requester.email);
     if (existingRequester) {
-      throw new AppError("Já existe um solicitante cadastrado com este email.", 409);
+      throw new ConflictError(`Requester with email ${requester.email} already exists.`);
     }
 
-    const requesterId = await this.repository.create({ name, email, department });
-    return await this.repository.findById(requesterId);
+    const requesterId = await this.repository.create(requester);
+    return this.getById(requesterId);
   }
 
   async update(id, data) {
-    const { name, email, department } = data;
-    const existingRequester = await this.repository.findByEmail(email);
+    const requester = await this.getById(id);
+    requester.update(data);
 
-    if (existingRequester && existingRequester.id !== Number(id)) {
-      throw new AppError("Já existe um solicitante cadastrado com este email.", 409);
+    const existingRequester = await this.repository.findByEmail(requester.email);
+    if (existingRequester && existingRequester.id !== id) {
+      throw new ConflictError(`Requester with email ${requester.email} already exists.`);
     }
 
-    const updated = await this.repository.update(id, { name, email, department });
-
-    if (!updated) {
-      throw new AppError("Solicitante não encontrado.", 404);
-    }
-
-    return await this.repository.findById(id);
+    await this.repository.update(requester);
+    return this.getById(id);
   }
 
   async delete(id) {
-    const deleted = await this.repository.delete(id);
-
-    if (!deleted) {
-      throw new AppError("Solicitante não encontrado.", 404);
-    }
-
-    return deleted;
+    const requester = await this.getById(id);
+    return this.repository.delete(requester);
   }
 }

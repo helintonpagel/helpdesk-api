@@ -1,18 +1,21 @@
-import { AppError } from "../utils/AppError.js";
+import { BadRequestError } from "../errors/BadRequestError.js";
 
-export const validateBody = (requiredFields) => {
+export function validateBody(allowedFields) {
   return (req, res, next) => {
-    const validBody = {};
-    for (const [field, label] of Object.entries(requiredFields)) {
-      const value = req.body[field];
-
-      if (!value || typeof value !== "string" || value.trim() === "") {
-        return next(new AppError(`O campo '${label}' é obrigatório e não pode estar vazio.`, 400));
-      }
-
-      validBody[field] = value.trim();
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      throw new BadRequestError("Request body must be a valid JSON object.");
     }
-    req.validBody = validBody;
+
+    const validatedBody = {};
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        const value = req.body[field];
+        validatedBody[field] = typeof value === "string" ? value.trim() : value;
+      }
+    }
+
+    req.validatedBody = validatedBody;
     next();
   };
-};
+}

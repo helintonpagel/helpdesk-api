@@ -1,5 +1,6 @@
+import { NotFoundError } from "../errors/index.js";
+import { Category } from "../models/Category.js";
 import { CategoryRepository } from "../repositories/CategoryRepository.js";
-import { AppError } from "../utils/AppError.js";
 
 export class CategoryService {
   constructor(repository = new CategoryRepository()) {
@@ -12,11 +13,28 @@ export class CategoryService {
 
   async getById(id) {
     const category = await this.repository.findById(id);
-
     if (!category) {
-      throw new AppError("Categoria não encontrada.", 404);
+      throw new NotFoundError(`Category with id ${id} not found.`);
     }
-
     return category;
+  }
+
+  async create(data) {
+    const category = Category.create(data);
+    const categoryId = await this.repository.create(category);
+    return this.getById(categoryId);
+  }
+
+  async update(id, data) {
+    const category = await this.getById(id);
+    category.update(data);
+
+    await this.repository.update(category);
+    return this.getById(id);
+  }
+
+  async delete(id) {
+    const category = await this.getById(id);
+    return this.repository.delete(category);
   }
 }

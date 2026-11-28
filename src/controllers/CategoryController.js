@@ -5,21 +5,28 @@ export class CategoryController {
     this.service = service;
   }
 
-  getAll = async (req, res, next) => {
-    try {
-      const categories = await this.service.getAll();
-      return res.status(200).json(categories);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async getAll(req, res) {
+    const categories = await this.service.getAll();
+    return res.status(200).json(categories);
+  }
 
-  getById = async (req, res, next) => {
-    try {
-      const category = await this.service.getById(req.validId);
-      return res.status(200).json(category);
-    } catch (error) {
-      next(error);
-    }
-  };
+  async getById(req, res) {
+    const category = await this.service.getById(req.validatedId);
+    return res.status(200).json(category);
+  }
+
+  async create(req, res) {
+    const category = await this.service.create(req.validatedBody);
+    return res.status(201).json(category);
+  }
+
+  async update(req, res) {
+    const category = await this.service.update(req.validatedId, req.validatedBody);
+    return res.status(200).json(category);
+  }
+
+  async delete(req, res) {
+    await this.service.delete(req.validatedId);
+    return res.status(204).send();
+  }
 }

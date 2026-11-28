@@ -1,14 +1,32 @@
-### Listar todos os solicitantes
-GET http://localhost:3000/solicitantes
+@baseUrl = http://localhost:3000/requesters
 
-### Buscar solicitante por ID
-GET http://localhost:3000/solicitantes/1
+### ==========================================
+### 1. CONSULTAS (GET)
+### ==========================================
 
-### Buscar solicitante inexistente por ID (404 Not Found)
-GET http://localhost:3000/solicitantes/999
+### Listar todos os solicitantes ativos (200 OK)
+GET {{baseUrl}}
+
+### Buscar solicitante por ID existente (200 OK)
+GET {{baseUrl}}/1
+
+### Erro: Buscar solicitante com ID inválido - texto (400 Bad Request)
+GET {{baseUrl}}/abc
+
+### Erro: Buscar solicitante com ID inválido - zero ou negativo (400 Bad Request)
+GET {{baseUrl}}/0
+
+### Erro: Buscar solicitante inexistente (404 Not Found)
+GET {{baseUrl}}/999
+
+
+### ==========================================
+### 2. CRIAÇÃO (POST)
+### ==========================================
 
 ### Cadastrar novo solicitante (201 Created)
-POST http://localhost:3000/solicitantes
+# @name createRequester
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
@@ -17,16 +35,64 @@ Content-Type: application/json
   "department": "TI"
 }
 
-### Teste de erro: Cadastrar solicitante sem campos obrigatórios (400 Bad Request)
-POST http://localhost:3000/solicitantes
+### Erro: Cadastrar solicitante com JSON malformado (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha",
+  "email": "beatriz.rocha@empresa.com.br",
+}
+
+### Erro: Cadastrar solicitante sem corpo na requisição (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+### Erro: Cadastrar solicitante com campos obrigatórios ausentes (400 Bad Request)
+POST {{baseUrl}}
 Content-Type: application/json
 
 {
   "name": "Usuário Incompleto"
 }
 
-### Atualizar solicitante (200 OK)
-PUT http://localhost:3000/solicitantes/5
+### Erro: Cadastrar solicitante com campos em branco / só espaços (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "   ",
+  "email": "teste@empresa.com.br",
+  "department": "TI"
+}
+
+### Erro: Cadastrar solicitante com formato de e-mail inválido (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha",
+  "email": "://rocha-sem-arroba.com",
+  "department": "TI"
+}
+
+### Erro: Cadastrar solicitante com e-mail já existente (409 Conflict)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Outra Pessoa",
+  "email": "beatriz.rocha@empresa.com.br",
+  "department": "Financeiro"
+}
+
+
+### ==========================================
+### 3. ATUALIZAÇÃO COMPLETA (PUT)
+### ==========================================
+
+### Atualizar solicitante existente mantendo o mesmo e-mail (200 OK)
+PUT {{baseUrl}}/5
 Content-Type: application/json
 
 {
@@ -35,5 +101,83 @@ Content-Type: application/json
   "department": "Infraestrutura"
 }
 
-### Excluir solicitante (204 No Content - Soft Delete)
-DELETE http://localhost:3000/solicitantes/5
+### Erro: Atualizar solicitante com ID inválido na URL (400 Bad Request)
+PUT {{baseUrl}}/invalid-id
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Silva",
+  "email": "beatriz.rocha@empresa.com.br",
+  "department": "Infraestrutura"
+}
+
+### Erro: Atualizar solicitante faltando campo obrigatório no PUT (400 Bad Request)
+PUT {{baseUrl}}/5
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Silva",
+  "email": "beatriz.rocha@empresa.com.br"
+}
+
+### Erro: Atualizar solicitante com e-mail inválido (400 Bad Request)
+PUT {{baseUrl}}/5
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Silva",
+  "email": "email-invalido",
+  "department": "Infraestrutura"
+}
+
+### Erro: Atualizar solicitante tentando usar e-mail de outro solicitante ativo (409 Conflict)
+PUT {{baseUrl}}/5
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Silva",
+  "email": "ana.souza@empresa.com.br",
+  "department": "Infraestrutura"
+}
+
+### Erro: Atualizar solicitante inexistente (404 Not Found)
+PUT {{baseUrl}}/999
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Silva",
+  "email": "beatriz.novo@empresa.com.br",
+  "department": "Infraestrutura"
+}
+
+
+### ==========================================
+### 4. EXCLUSÃO - SOFT DELETE (DELETE)
+### ==========================================
+
+### Excluir solicitante existente (204 No Content)
+DELETE {{baseUrl}}/5
+
+### Erro: Excluir solicitante novamente após já ter sido excluído (404 Not Found)
+DELETE {{baseUrl}}/5
+
+### Erro: Excluir solicitante com ID inválido (400 Bad Request)
+DELETE {{baseUrl}}/abc
+
+### Erro: Excluir solicitante inexistente (404 Not Found)
+DELETE {{baseUrl}}/999
+
+
+### ==========================================
+### 5. TESTE DE RE-CADASTRO APÓS SOFT DELETE
+### ==========================================
+
+### Cadastrar novamente com o mesmo e-mail do registro excluído (201 Created)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "Beatriz Rocha Retorno",
+  "email": "beatriz.rocha@empresa.com.br",
+  "department": "Segurança"
+}
