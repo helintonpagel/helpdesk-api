@@ -35,11 +35,17 @@ export class Category {
     const errors = [];
 
     if (typeof this.name !== "string" || !this.name) {
-      errors.push({ field: "name", message: "Field 'name' is required and must be a string." });
+      errors.push({
+        field: "name",
+        message: "Field 'name' is required and must be a string.",
+      });
     }
 
     if (typeof this.description !== "string" || !this.description) {
-      errors.push({ field: "description", message: "Field 'description' is required and must be a string." });
+      errors.push({
+        field: "description",
+        message: "Field 'description' is required and must be a string.",
+      });
     }
 
     if (errors.length > 0) {

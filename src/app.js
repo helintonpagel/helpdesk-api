@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import swaggerUi from "swagger-ui-express";
 import { myPool } from "./config/myPool.js";
+import { openApiSpec } from "./config/swagger.js";
 import { NotFoundError } from "./errors/index.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { router } from "./routers/index.js";
@@ -11,6 +13,11 @@ export const app = express();
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.get("/docs/openapi.json", (req, res) => {
+  res.status(200).json(openApiSpec);
+});
 
 app.use(router);
 

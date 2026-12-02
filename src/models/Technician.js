@@ -36,11 +36,17 @@ export class Technician {
     const errors = [];
 
     if (typeof this.name !== "string" || !this.name) {
-      errors.push({ field: "name", message: "Field 'name' is required and must be a string." });
+      errors.push({
+        field: "name",
+        message: "Field 'name' is required and must be a string.",
+      });
     }
 
     if (!isValidEmail(this.email)) {
-      errors.push({ field: "email", message: "Field 'email' is required and must be a valid email address." });
+      errors.push({
+        field: "email",
+        message: "Field 'email' is required and must be a valid email address.",
+      });
     }
 
     if (errors.length > 0) {

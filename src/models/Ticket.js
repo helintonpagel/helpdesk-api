@@ -74,27 +74,45 @@ export class Ticket {
     const errors = [];
 
     if (typeof this.title !== "string" || !this.title) {
-      errors.push({ field: "title", message: "Field 'title' is required and must be a string." });
+      errors.push({
+        field: "title",
+        message: "Field 'title' is required and must be a string.",
+      });
     }
 
     if (typeof this.description !== "string" || !this.description) {
-      errors.push({ field: "description", message: "Field 'description' is required and must be a string." });
+      errors.push({
+        field: "description",
+        message: "Field 'description' is required and must be a string.",
+      });
     }
 
     if (!VALID_STATUSES.includes(this.status)) {
-      errors.push({ field: "status", message: `Field 'status' must be one of: ${VALID_STATUSES.join(", ")}.` });
+      errors.push({
+        field: "status",
+        message: `Field 'status' must be one of: ${VALID_STATUSES.join(", ")}.`,
+      });
     }
 
     if (!VALID_PRIORITIES.includes(this.priority)) {
-      errors.push({ field: "priority", message: `Field 'priority' must be one of: ${VALID_PRIORITIES.join(", ")}.` });
+      errors.push({
+        field: "priority",
+        message: `Field 'priority' must be one of: ${VALID_PRIORITIES.join(", ")}.`,
+      });
     }
 
     if (!this.requester) {
-      errors.push({ field: "requesterId", message: "Field 'requesterId' is required." });
+      errors.push({
+        field: "requesterId",
+        message: "Field 'requesterId' is required.",
+      });
     }
 
     if (!this.category) {
-      errors.push({ field: "categoryId", message: "Field 'categoryId' is required." });
+      errors.push({
+        field: "categoryId",
+        message: "Field 'categoryId' is required.",
+      });
     }
 
     if (this.status === "IN_PROGRESS" && !this.technician) {
@@ -105,7 +123,10 @@ export class Ticket {
     }
 
     if (this.status === "CLOSED" && !this.solution) {
-      errors.push({ field: "solution", message: "A ticket with status 'CLOSED' must have a solution." });
+      errors.push({
+        field: "solution",
+        message: "A ticket with status 'CLOSED' must have a solution.",
+      });
     }
 
     if (errors.length > 0) {

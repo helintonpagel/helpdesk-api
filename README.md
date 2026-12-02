@@ -4,10 +4,11 @@ API REST para gerenciamento e acompanhamento de chamados de suporte técnico int
 
 ## Tecnologias Utilizadas
 
-- **Node.js** (v18+) e **JavaScript (ES Modules)** — ambiente de execução e linguagem base
+- **Node.js** (v18+) e **JavaScript (ES Modules)** — ambiente de execução, linguagem base e testes nativos (`node:test`)
 - **Express.js** — roteamento, middlewares e construção da API REST
 - **MariaDB** — banco de dados relacional
 - **mysql2 (`mysql2/promise`)** — driver assíncrono com pool de conexões e consultas parametrizadas
+- **OpenAPI 3.0** e **Swagger UI (`swagger-ui-express` / `yaml`)** — especificação e documentação interativa da API
 - **dotenv** — carregamento e gerenciamento de variáveis de ambiente
 - **cors** e **helmet** — controle de acesso entre origens (CORS) e cabeçalhos de segurança HTTP
 
@@ -22,7 +23,7 @@ API REST para gerenciamento e acompanhamento de chamados de suporte técnico int
 1. **Clone o repositório:**
 
    ```bash
-   git clone [https://github.com/helintonpagel/helpdesk-api.git](https://github.com/helintonpagel/helpdesk-api.git)
+   git clone https://github.com/helintonpagel/helpdesk-api.git
    cd helpdesk-api
    ```
 
@@ -53,10 +54,8 @@ API REST para gerenciamento e acompanhamento de chamados de suporte técnico int
 
    ```bash
    mariadb -u seu_usuario -p < database/helpdesk.sql
-   mariadb -u seu_usuario -p helpdesk_db < database/helpdesk_seed.sql
+   mariadb -u seu_usuario -p < database/helpdesk_seed.sql
    ```
-
-   _(Note que `helpdesk_seed.sql` não contém `USE helpdesk_db`, por isso o nome do banco é passado no segundo comando.)_
 
 5. **Inicie o servidor:**
    - Desenvolvimento (com recarregamento automático via `--watch`):
@@ -68,7 +67,16 @@ API REST para gerenciamento e acompanhamento de chamados de suporte técnico int
      npm start
      ```
 
-   A API estará disponível em `http://localhost:3000` (verifique a conexão com o banco em `GET /health`). Os arquivos da pasta `requests/` (`categories.rest`, `requesters.rest`, `technicians.rest` e `tickets.rest`) podem ser usados diretamente com a extensão **REST Client** no VS Code para testar todos os endpoints.
+   A API estará disponível em `http://localhost:3000` (verifique a conexão com o banco em `GET /health`).
+
+## Documentação e Testes
+
+- **Swagger UI (Documentação Interativa):** acesse `http://localhost:3000/docs` com o servidor em execução para explorar e testar todos os endpoints pelo navegador. A especificação OpenAPI 3.0 também está disponível em JSON em `GET /docs/openapi.json` e no arquivo `docs/openapi.yaml`.
+- **Testes Automatizados:** com o banco populado pelas seeds, execute a suíte nativa do Node.js:
+  ```bash
+  npm test
+  ```
+- **Requisições Manuais:** os arquivos da pasta `requests/` (`categories.rest`, `requesters.rest`, `technicians.rest` e `tickets.rest`) podem ser executados diretamente com a extensão **REST Client** no VS Code.
 
 ---
 

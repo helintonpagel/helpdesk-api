@@ -1,3 +1,5 @@
+USE helpdesk_db;
+
 INSERT INTO categories (name, description) VALUES
 ('Hardware', 'Problemas físicos com computadores, periféricos, impressoras e monitores'),
 ('Software', 'Instalação, atualização ou falhas em programas e sistemas operacionais'),

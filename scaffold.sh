@@ -32,7 +32,7 @@ fi
 
 cd "$PROJECT_PATH"
 
-# git init
+git init
 
 npm init -y >/dev/null
 

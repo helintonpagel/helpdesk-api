@@ -39,15 +39,24 @@ export class Requester {
     const errors = [];
 
     if (typeof this.name !== "string" || !this.name) {
-      errors.push({ field: "name", message: "Field 'name' is required and must be a string." });
+      errors.push({
+        field: "name",
+        message: "Field 'name' is required and must be a string.",
+      });
     }
 
     if (!isValidEmail(this.email)) {
-      errors.push({ field: "email", message: "Field 'email' is required and must be a valid email address." });
+      errors.push({
+        field: "email",
+        message: "Field 'email' is required and must be a valid email address.",
+      });
     }
 
     if (typeof this.department !== "string" || !this.department) {
-      errors.push({ field: "department", message: "Field 'department' is required and must be a string." });
+      errors.push({
+        field: "department",
+        message: "Field 'department' is required and must be a string.",
+      });
     }
 
     if (errors.length > 0) {
