@@ -273,6 +273,46 @@ describe("2. Criação de chamados (POST /tickets)", () => {
 
     assert.equal(res.status, 404);
   });
+
+  it("deve retornar 400 quando o corpo for um array JSON (validateBody)", async () => {
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: jsonHeaders,
+      body: JSON.stringify([]),
+    });
+
+    assert.equal(res.status, 400);
+  });
+
+  it("deve retornar 400 para requesterId booleano ou categoryId em branco (validateBodyIds)", async () => {
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: jsonHeaders,
+      body: JSON.stringify({
+        title: "Teclado com tecla quebrada",
+        description: "A tecla Enter não responde ao pressionar.",
+        priority: "LOW",
+        requesterId: true,
+        categoryId: "   ",
+      }),
+    });
+
+    assert.equal(res.status, 400);
+  });
+
+  it("deve retornar 400 quando requesterId e categoryId forem omitidos (branch null no service)", async () => {
+    const res = await fetch(baseUrl, {
+      method: "POST",
+      headers: jsonHeaders,
+      body: JSON.stringify({
+        title: "Chamado sem solicitante e categoria",
+        description: "Testando ramificação nula no TicketService.",
+        priority: "LOW",
+      }),
+    });
+
+    assert.equal(res.status, 400);
+  });
 });
 
 describe("3. Atualização e regras de negócio (PUT /tickets/:id)", () => {
@@ -451,6 +491,25 @@ describe("3. Atualização e regras de negócio (PUT /tickets/:id)", () => {
     });
 
     assert.equal(res.status, 404);
+  });
+
+  it("deve retornar 400 ao atualizar chamado com requesterId e categoryId nulos (branch null no service)", async () => {
+    const res = await fetch(`${baseUrl}/${createdTicketId}`, {
+      method: "PUT",
+      headers: jsonHeaders,
+      body: JSON.stringify({
+        title: "Monitor piscando intermitentemente",
+        description: "Descrição atualizada.",
+        status: "OPEN",
+        priority: "LOW",
+        solution: null,
+        requesterId: null,
+        categoryId: null,
+        technicianId: null,
+      }),
+    });
+
+    assert.equal(res.status, 400);
   });
 });
 

@@ -14,10 +14,10 @@ app.use(cors());
 app.use(helmet());
 app.use(express.json());
 
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.get("/docs/openapi.json", (req, res) => {
   res.status(200).json(openApiSpec);
 });
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use(router);
 
@@ -26,7 +26,7 @@ app.get("/health", async (req, res) => {
   res.status(200).json({ message: "API is running", date: rows[0].now });
 });
 
-app.use((req, res) => {
+app.use((req, _res) => {
   throw new NotFoundError(`Route ${req.method} ${req.originalUrl} not found.`);
 });
 

@@ -76,6 +76,12 @@ API REST para gerenciamento e acompanhamento de chamados de suporte técnico int
   ```bash
   npm test
   ```
+- **Lint e Formatação:** verifique ou corrija automaticamente o padrão de código com ESLint e Prettier:
+  ```bash
+  npm run lint
+  npm run format
+  npm run format:check
+  ```
 - **Requisições Manuais:** os arquivos da pasta `requests/` (`categories.rest`, `requesters.rest`, `technicians.rest` e `tickets.rest`) podem ser executados diretamente com a extensão **REST Client** no VS Code.
 
 ---
